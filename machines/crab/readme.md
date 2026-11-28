@@ -9,6 +9,7 @@ Ubuntu 24.04 desktop, 12 cores, 40 GB RAM, on 24x7. LAN `192.168.0.10` (static, 
 | Beszel agent + S.M.A.R.T. | [`beszel-agent-system.sh`](beszel-agent-system.sh) |
 | Ollama | `~/ollama`, models `tinyllama`, `mistral` |
 | Penpot | `~/penpot` (upstream compose) |
+| gortex (code-intelligence MCP server for coding agents) | [`gortex-install.sh`](gortex-install.sh), daemon as systemd user service |
 
 ## Data disk
 
@@ -65,6 +66,16 @@ Installed in two steps, because the first step needs no root:
 2. `sudo bash beszel-agent-system.sh`: installs `smartmontools`, moves the agent to the same system service layout as the other machines with the S.M.A.R.T. drop-in (`SMART_DEVICES=/dev/nvme0n1:nvme,/dev/nvme1n1:nvme,/dev/sda`) and `EXTRA_FILESYSTEMS=sda1__Data HDD` for the data disk, keeps the fingerprint, and removes the user service.
 
 On a fresh machine with sudo available, `machines/mantis/beszel/install-agent.sh` plus [`smart.conf`](../mantis/beszel/smart.conf) does the same in one step.
+
+## gortex
+
+[gortex](https://github.com/zzet/gortex) indexes repositories into a code graph and serves it to coding agents over MCP. [`gortex-install.sh`](gortex-install.sh) (run as `anil`, no sudo) does the whole setup:
+
+1. Downloads the release tarball, verifies the cosign signature of `checksums.txt` (with the cosign container image) and the tarball's SHA256, installs the binary to `~/.local/bin/gortex`.
+2. `gortex install -y --no-hooks --no-telemetry`: registers the `gortex mcp` server and skills for every detected agent (Claude Code, Codex, Hermes, OpenCode, Gemini CLI, Zed, Antigravity) and adds a rule block to `~/.claude/CLAUDE.md`. No hooks, so Grep/Read keep working normally.
+3. `gortex daemon install-service`: user unit `com.zzet.gortex.service` (lingering is on, so it starts at boot). The unit logs to `~/.gortex/cache/`, which has to exist first or systemd fails with `209/STDOUT`.
+
+Add a repo with `gortex track <path>` (`gortex init` inside it for repo-local agent config). Check with `gortex daemon status`; logs in `~/.gortex/cache/daemon.log`. Upgrade by rerunning the script with `GORTEX_VERSION=vX.Y.Z`.
 
 ## Git hooks
 
