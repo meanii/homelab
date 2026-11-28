@@ -16,7 +16,7 @@ One folder per machine under `machines/<name>/`, one subfolder per stack. Each f
 | mantis | Proxmox VE 9 at home, behind NAT | LXC containers: 100 immich, 101 vaultwarden, 102/104/106 Hermes agents, 103 adguard, 107 nginxproxymanager (NPM, frpc, tinyauth, cup), 109 beszel, 112 downly, 115 pocketid, 116 jellyfin, 117 arr (qBittorrent, Prowlarr, Sonarr, Radarr, Bazarr, Seerr), 118 tdarr. LAN 192.168.0.0/24, internal vmbr1 10.10.10.0/24 | `machines/mantis` |
 | beetle | Hetzner VPS | Public entry point: Caddy, frps, NetBird, aliasvault, personal sites | `machines/beetle` |
 | vultr | Vultr VPS | Tailscale peer relay, RustDesk server | `machines/vultr` |
-| crab | this PC, Ubuntu 24.04, on 24x7 | 2 TB HDD `/mnt/data`: PBS datastore (Docker, `machines/crab/pbs`), NFS export `media` for CT 116-118 (1.2 TB project quota); Beszel agent, Ollama, Penpot | `machines/crab` |
+| crab | this PC, Ubuntu 24.04, on 24x7 | 2 TB HDD `/mnt/data`: PBS datastore (Docker, `machines/crab/pbs`), NFS export `media` for CT 116-118 (1.2 TB project quota); Beszel agent, Ollama, Penpot, gortex daemon | `machines/crab` |
 | wl-prod | Hetzner VPS (`ssh wl-prod`) | webhooklocal.com; not part of the homelab, only monitored by Beszel and shown on the dashboard | none |
 | aws | AWS, temporary only | short-lived work; tear down after use, never commit state or credentials | none |
 
