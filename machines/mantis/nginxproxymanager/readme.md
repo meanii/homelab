@@ -9,6 +9,20 @@ CT 107 (`nginxproxymanager`) is the single entry point for home services. Nginx 
 | [`.env.example`](.env.example): frp token | `/root/.env` |
 | [`tinyauth/tinyauth.env.example`](tinyauth/tinyauth.env.example): tinyauth settings | `/root/tinyauth.env`, users in `/root/tinyauth/users.txt` |
 | [`cup/compose.yaml`](cup/compose.yaml): container update checker on :8000 | `/root/.cup/compose.yaml` |
+| [`newt/compose.yaml`](newt/compose.yaml): Pangolin tunnel client (newt 1.20.1) | `/root/newt/compose.yaml` |
+| [`newt/blueprint.yaml`](newt/blueprint.yaml): Pangolin resources declared by this site | `/root/newt/blueprint.yaml` |
+| [`newt/newt.env.example`](newt/newt.env.example): newt site id and secret | `/root/newt/newt.env` |
+
+## Pangolin resources (newt)
+
+newt connects CT 107 to Pangolin on beetle. Each `ghost` name is a Pangolin HTTP resource. Resources in [`newt/blueprint.yaml`](newt/blueprint.yaml) go straight to the container, without NPM:
+
+| Name | Target |
+| --- | --- |
+| dl | `10.10.10.117:8099` |
+| ha (Home Assistant, VM 120; its own login, Pangolin SSO off so the companion app works) | `10.10.10.120:80` |
+
+After a change: `cd /root/newt && docker restart newt`. The restart briefly drops every `ghost` name.
 
 The server side is [`machines/beetle/frps`](../../beetle/frps) and [`machines/beetle/caddy`](../../beetle/caddy).
 

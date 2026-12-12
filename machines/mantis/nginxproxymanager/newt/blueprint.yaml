@@ -1,0 +1,39 @@
+# /root/newt/blueprint.yaml in CT 107. Copy of the live file. Newt pushes these
+# resources to Pangolin on beetle at start: `docker restart newt` after a change.
+public-resources:
+  npm-tls:
+    name: Nginx Proxy Manager HTTPS
+    mode: tcp
+    proxy-port: 18443
+    targets:
+      - hostname: 10.10.10.107
+        port: 443
+  mantis-ssh:
+    name: Mantis SSH
+    mode: tcp
+    proxy-port: 6000
+    targets:
+      - hostname: 192.168.0.122
+        port: 22
+  dl:
+    name: dl
+    mode: http
+    full-domain: dl.ghost.aniicrite.dev
+    ssl: true
+    auth:
+      sso-enabled: false
+    targets:
+      - hostname: 10.10.10.117
+        method: http
+        port: 8099
+  ha:
+    name: Home Assistant
+    mode: http
+    full-domain: ha.ghost.aniicrite.dev
+    ssl: true
+    auth:
+      sso-enabled: false
+    targets:
+      - hostname: 10.10.10.120
+        method: http
+        port: 80

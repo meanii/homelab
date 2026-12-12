@@ -1,0 +1,14 @@
+# /config/packages/day_mode.yaml: the Day scene on the Home dashboard, beside Work, Movie, Night and All off
+# (those are in desk.yaml). Daylight: both lamps off, purifier on Auto, fans left as they are.
+# The purifier goes through script.desk_purifier (desk.yaml), which absorbs the purifier's write errors.
+script:
+  desk_day:
+    alias: Day mode
+    icon: mdi:white-balance-sunny
+    mode: restart
+    sequence:
+      - action: light.turn_off
+        target: { entity_id: [light.desk_lamp, light.master_room_lamp] }
+      - action: script.turn_on
+        target: { entity_id: script.desk_purifier }
+        data: { variables: { preset: Auto } }
