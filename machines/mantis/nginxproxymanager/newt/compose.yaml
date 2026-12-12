@@ -1,0 +1,12 @@
+services:
+  newt:
+    image: fosrl/newt:1.20.1
+    container_name: newt
+    restart: unless-stopped
+    env_file: newt.env
+    environment:
+      PANGOLIN_ENDPOINT: https://pangolin.aniicrite.dev
+      BLUEPRINT_FILE: /blueprint.yaml
+      DISABLE_SSH: "true" # Newt's embedded SSH server
+    volumes:
+      - ./blueprint.yaml:/blueprint.yaml:ro

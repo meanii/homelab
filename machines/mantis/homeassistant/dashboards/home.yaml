@@ -1,0 +1,209 @@
+# Home (dashboard-home): the only dashboard and the default page. Fluvy cards; saved with lovelace/config/save.
+# Three columns: the house, the server, the services. The old Homelab and Desk dashboards are folded in here;
+# the desk phone (user "Moto G52") lands here too, since an unknown dashboard address falls back to the default.
+# Rooms list their tiles by hand: the Homeserver plug sits in Master Room and must never get a toggle here.
+
+# kiosk-mode (resource /local/kiosk-mode.js): the desk phone shows no sidebar or header buttons.
+# Add ?disable_km to the URL to get them back.
+kiosk_mode:
+  user_settings:
+    - users: ["Moto G52"]
+      hide_sidebar: true
+      hide_menubutton: true
+      hide_search: true
+      hide_assistant: true
+      hide_edit_dashboard: true
+      block_overflow: true
+
+title: Home
+views:
+  - title: Home
+    path: home
+    icon: mdi:home
+    type: sections
+    max_columns: 3
+    sections:
+      # ------------------------------------------------------------------ house
+      - type: grid
+        cards:
+          - type: custom:fluvy-hello-card
+            person: person.owner
+            weather: weather.forecast_home
+          - type: custom:fluvy-alerts-card
+            hide_empty: true
+            alerts:
+              - preset: hazards
+                id: hazards
+              - preset: unavailable
+                domain: [light, fan]
+                name: Devices offline
+                id: offline
+              - preset: low_battery
+                id: batteries
+          - type: custom:fluvy-scenes-card
+            columns: 2
+            scenes:
+              - {entity: script.desk_day, name: Day, icon: mdi:white-balance-sunny}
+              - {entity: script.desk_work, name: Work, icon: mdi:desk-lamp-on}
+              - {entity: script.desk_movie, name: Movie, icon: mdi:movie-open-outline}
+              - {entity: script.desk_night, name: Night, icon: mdi:weather-night}
+              - {entity: script.desk_all_off, name: All off, icon: mdi:power}
+          - type: custom:fluvy-room-card
+            area: master_room
+            variant: tile
+            controls: tiles
+            show_arrow: false
+            exclude: [switch.smart_plug]
+            lights: [light.desk_lamp, light.master_room_lamp]
+            readouts:
+              - readout: temperature
+              - readout: humidity
+            quick_actions:
+              - group: lights
+              - group: fans
+            tiles:
+              - {entity: light.desk_lamp, name: Desk lamp}
+              - {entity: light.master_room_lamp, name: Lamp}
+              - {entity: fan.master_room_fan, name: Fan}
+              - {entity: fan.air_purifier, name: Purifier}
+          - type: custom:fluvy-room-card
+            area: second_room
+            variant: tile
+            controls: tiles
+            show_arrow: false
+            quick_actions:
+              - group: fans
+            tiles:
+              - {entity: fan.second_room_fan, name: Fan}
+          - type: custom:fluvy-todo-card
+            entity: todo.shopping_list
+            name: Shopping list
+            show_completed: false
+          - type: custom:fluvy-weather-card
+            entity: weather.forecast_home
+            forecast: daily
+            days: 3
+
+      # ----------------------------------------------------------------- server
+      - type: grid
+        cards:
+          - type: custom:fluvy-heading-card
+            title: mantis
+            icon: mdi:server
+            subtitle: Proxmox host
+          - type: custom:fluvy-gauge-card
+            entity: sensor.home_cpu_usage
+            name: CPU
+            icon: mdi:cpu-64-bit
+            min: 0
+            max: 100
+            show_stats: false
+            grid_options: {columns: 6}
+          - type: custom:fluvy-gauge-card
+            entity: sensor.home_memory_usage_percentage
+            name: Memory
+            icon: mdi:memory
+            min: 0
+            max: 100
+            show_stats: false
+            grid_options: {columns: 6}
+          - type: custom:fluvy-bars-card
+            title: Storage
+            icon: mdi:harddisk
+            rows:
+              - {entity: sensor.storage_local_lvm_storage_usage_percentage, name: local-lvm, secondary: NVMe · containers, max: 100}
+              - {entity: sensor.storage_slowbird_storage_usage_percentage, name: slowbird, max: 100}
+              - {entity: sensor.storage_crab_media_storage_usage_percentage, name: crab-media, secondary: NFS from crab, max: 100}
+              - {entity: sensor.storage_crab_pbs_storage_usage_percentage, name: crab-pbs, secondary: Backups, max: 100}
+          - type: custom:fluvy-sensor-card
+            entity: sensor.smart_plug_power
+            name: Server power
+            subtitle: Last 24 hours
+            hours: 24
+          - type: custom:fluvy-stat-tiles-card
+            title: Electricity
+            icon: mdi:currency-inr
+            columns: 2
+            tiles:
+              - {entity: sensor.homeserver_cost_today, name: Cost today, icon: mdi:currency-inr, highlight: true}
+              - {entity: sensor.smart_plug_energy_today, name: Used today, icon: mdi:lightning-bolt}
+              - {entity: sensor.homeserver_cost_this_month, name: Cost this month, icon: mdi:currency-inr}
+              - {entity: sensor.smart_plug_energy_month, name: Used this month, icon: mdi:lightning-bolt}
+          # one row a machine: memory as the bar, its disk as the second figure
+          - type: custom:fluvy-bars-card
+            title: Machines
+            subtitle: Memory · disk
+            icon: mdi:server-network
+            rows:
+              - {entity: sensor.crab_memory, name: crab, icon: mdi:desktop-tower, sub_entity: sensor.crab_disk, max: 100}
+              - {entity: sensor.hetzner_beetle_memory, name: beetle, icon: mdi:cloud-outline, sub_entity: sensor.hetzner_beetle_disk, max: 100}
+              - {entity: sensor.vultr_memory, name: vultr, icon: mdi:cloud-outline, sub_entity: sensor.vultr_disk, max: 100}
+              - {entity: sensor.aws_wl_prod_memory, name: wl-prod, icon: mdi:cloud-outline, sub_entity: sensor.aws_wl_prod_disk, max: 100}
+
+      # --------------------------------------------------------------- services
+      - type: grid
+        cards:
+          - type: custom:fluvy-heading-card
+            title: Services
+            icon: mdi:cube-outline
+          - type: custom:fluvy-rounds-card
+            show_head: false
+            show_names: true
+            items:
+              - {entity: binary_sensor.nginxproxymanager_status, name: NPM, icon: mdi:web}
+              - {entity: binary_sensor.adguard_status, name: AdGuard, icon: mdi:shield-check-outline}
+              - {entity: binary_sensor.vaultwarden_status, name: Vault, icon: mdi:shield-key-outline}
+              - {entity: binary_sensor.pocketid_status, name: PocketID, icon: mdi:fingerprint}
+              - {entity: binary_sensor.immich_status, name: Immich, icon: mdi:image-multiple-outline}
+              - {entity: binary_sensor.jellyfin_status, name: Jellyfin, icon: mdi:play-box-outline}
+              - {entity: binary_sensor.arr_status, name: Arr, icon: mdi:download-box-outline}
+              - {entity: binary_sensor.tdarr_status, name: Tdarr, icon: mdi:movie-cog-outline}
+              - {entity: binary_sensor.beszel_status, name: Beszel, icon: mdi:chart-box-outline}
+              - {entity: binary_sensor.ct104_status, name: Hermes, icon: mdi:robot-outline}
+          - type: custom:fluvy-readouts-card
+            rows:
+              - {entity: sensor.archer_c6_ac1200_mu_mimo_wi_fi_router_download_speed, name: WAN down}
+              - {entity: sensor.archer_c6_ac1200_mu_mimo_wi_fi_router_upload_speed, name: WAN up}
+              - {entity: sensor.adguard_home_dns_queries_blocked_ratio, name: DNS blocked}
+          - type: custom:fluvy-heading-card
+            title: Media
+            icon: mdi:play-circle-outline
+          - type: custom:fluvy-stat-tiles-card
+            title: Activity
+            icon: mdi:play-box-multiple-outline
+            columns: 2
+            tiles:
+              - {entity: sensor.jellyfin_active_clients, name: Streaming, icon: mdi:play-box-outline, highlight: true}
+              - {entity: sensor.qbittorrent_active_torrents, name: Torrents, icon: mdi:download}
+              - {entity: sensor.seerr_processing_requests, name: Requests processing, icon: mdi:progress-clock}
+              - {entity: sensor.seerr_pending_requests, name: Requests pending, icon: mdi:inbox-outline}
+            rows:
+              - {entity: sensor.qbittorrent_download_speed, name: qBittorrent down, icon: mdi:arrow-down}
+              - {entity: sensor.radarr_disk_space_movies, name: Movies disk free, icon: mdi:harddisk}
+          - type: custom:fluvy-tile-card
+            entity: switch.qbittorrent_alternative_speed
+            name: Slow mode
+            icon: mdi:speedometer-slow
+            size: compact
+            grid_options: {columns: 12}
+          - type: custom:fluvy-calendar-card
+            title: Coming up
+            variant: upcoming
+            calendars: [calendar.radarr, calendar.sonarr]
+          - type: custom:fluvy-heading-card
+            title: System
+            icon: mdi:cog-outline
+          - type: custom:fluvy-updates-card
+            entities:
+              - update.home_assistant_core_update
+              - update.home_assistant_operating_system_update
+              - update.home_assistant_supervisor_update
+              - update.adguard_home
+              - update.file_editor_update
+              - update.terminal_ssh_update
+              - update.matterbridge_update
+              - update.fluvy_premium_theme_cards
+          - type: custom:fluvy-readouts-card
+            rows:
+              - {entity: sensor.backup_last_successful_automatic_backup, name: Last backup}
+              - {entity: sensor.backup_next_scheduled_automatic_backup, name: Next backup}
