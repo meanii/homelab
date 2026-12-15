@@ -40,3 +40,5 @@ The Homepage dashboard (CT 109) reads status with the token `homepage@pbs!dash`,
 ## Restore
 
 In the Proxmox UI: storage `crab-pbs` -> Backups -> select a snapshot -> Restore. Single files: "File Restore" on the same snapshot.
+
+Backups are encrypted with the client-side key of storage `crab-pbs` on mantis. Restoring on a rebuilt mantis needs that same key: pass it to `crab-storage.sh` as `PBS_ENC_KEY_FILE`.
