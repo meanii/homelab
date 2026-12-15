@@ -29,7 +29,7 @@ CT 116-118 (Jellyfin, arr, Tdarr) are backed up for their configuration only. Th
 
 The jobs have no `prune-backups`: retention is set by the prune job on the Proxmox Backup Server in crab ([`machines/crab/pbs`](../../crab/pbs)).
 
-Restore test (October 2026): the latest CT 101 (Vaultwarden) backup restored from `crab-pbs` into a temporary CT 901 in 66 s (`pct restore 901 <volid> --storage local-lvm --unique 1`, network removed, `onboot 0`). `pragma integrity_check` on the restored `db.sqlite3` returned `ok` and its user and vault item counts matched the live database. CT 901 was destroyed afterwards. Repeat this after major changes to the backup setup.
+Restore test (December 2026, encrypted backup): the latest CT 101 (Vaultwarden) backup restored from `crab-pbs` into a temporary CT 901 in 28 s (`pct restore 901 <volid> --storage local-lvm --unique 1 --start 0`, then `pct set 901 --delete net0,net1 --onboot 0`). The CT was not started: `pct mount 901` and the host's Python `sqlite3` read the restored `db.sqlite3`. `pragma integrity_check` returned `ok` and its user, vault item and folder counts matched the live database. CT 901 was destroyed afterwards (`pct destroy 901 --purge`). Repeat this after major changes to the backup setup.
 
 ## Storage on crab
 
@@ -39,6 +39,8 @@ Restore test (October 2026): the latest CT 101 (Vaultwarden) backup restored fro
 | --- | --- | --- |
 | `crab-pbs` | Proxmox Backup Server, datastore `hdd`, API token `mantis@pbs!pve` | vzdump backups |
 | `crab-media` | NFS 4.2 `192.168.0.10:/mnt/data/media`, hard mount at `/mnt/pve/crab-media`, capped at 1.2 TB on crab | ISO images, CT templates, media (`torrents/`, `library/`) |
+
+Backups to `crab-pbs` are encrypted on mantis before upload (client-side key `/etc/pve/priv/storage/crab-pbs.enc`, a copy in `~/.config/homelab/crab-pbs.enc` on crab and one offline). The key is needed for every restore and is not stored in this repo.
 
 CT 116-118 (Jellyfin, arr, Tdarr) bind-mount `/mnt/pve/crab-media` as `/data` (`mp0`; bind mounts are never part of a vzdump backup). Their apps run as uid/gid 1000; `lxc.idmap` maps that one id to host uid/gid 1000 (allowed by `root:1000:1` in `/etc/subuid` and `/etc/subgid`), which is `anil` on crab.
 
