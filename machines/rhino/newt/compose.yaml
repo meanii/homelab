@@ -1,0 +1,10 @@
+# /root/newt/compose.yaml on rhino. Connects rhino to Pangolin on beetle as the site "rhino".
+services:
+  newt:
+    image: fosrl/newt:1.20.1
+    container_name: newt
+    restart: unless-stopped
+    env_file: newt.env
+    environment:
+      PANGOLIN_ENDPOINT: https://pangolin.aniicrite.dev
+      DISABLE_SSH: "true" # Newt's embedded SSH server
