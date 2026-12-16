@@ -15,6 +15,10 @@ Proxmox VE 9.2, node name `home`, Intel i5-8500T (UHD 630 iGPU), 24 GB RAM. Reac
 `/etc/network/interfaces`:
 
 ```
+iface eno1 inet manual
+    # I219-LM (e1000e) hangs with TSO/GSO on: "Detected Hardware Unit Hang"
+    post-up /usr/sbin/ethtool -K eno1 tso off gso off
+
 auto vmbr0
 iface vmbr0 inet static
     address 192.168.0.122/24
@@ -33,6 +37,7 @@ iface vmbr1 inet static
     post-down iptables -t nat -D PREROUTING -i tailscale0 -d 192.168.0.203/32 -p tcp -m multiport --dports 80,443 -j DNAT --to-destination 10.10.10.107
 ```
 
+- `eno1`: onboard Intel I219-LM (`e1000e`). With TCP/generic segmentation offload on, the card can lock up (`Detected Hardware Unit Hang` in `journalctl -k`) and the driver does not recover, so the host drops off the network until a reboot. The `post-up` line turns both offloads off; check with `ethtool -k eno1 | grep segmentation`.
 - `vmbr0`: home LAN. Every container gets a static LAN address with `firewall=1`.
 - `vmbr1`: internal bridge with no physical port, NAT to the LAN. A container's internal address is `10.10.10.<CT id>`; NPM forwards to these.
 - Tailscale runs on the host. It advertises the route `192.168.0.203/32` (NPM) with SNAT, so a tailnet device reaches every `*.home.aniicrite.dev` name from anywhere: those names resolve to `192.168.0.203` in public DNS. On mantis, tailnet traffic to `192.168.0.203:80,443` is DNATed to NPM's vmbr1 address `10.10.10.107` (the `vmbr1` `post-up` lines above): forwarded tailnet packets that cross CT 107's firewall bridge on vmbr0 are dropped by conntrack as `INVALID`. The route must be approved in the Tailscale admin console (Machines -> `proxmox-lenovo-minipc` -> Edit route settings); re-registering the machine drops the approval. Reproduce with `tailscale set --advertise-routes=192.168.0.203/32`. Clients need subnet routes on: macOS/iOS/Android app setting "Use Tailscale subnets", Linux `tailscale set --accept-routes`.
