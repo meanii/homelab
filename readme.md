@@ -36,6 +36,7 @@ flowchart LR
 - NPM holds one Let's Encrypt wildcard certificate for `*.ghost` and `*.home`, issued with the Cloudflare DNS challenge.
 - Each container has a LAN address on `vmbr0` and an internal address `10.10.10.<CT id>` on `vmbr1`. NPM reaches services only on `vmbr1`; the Proxmox firewall filters the LAN side.
 - Machines reach each other over Tailscale; vultr is a peer relay for connections that cannot go direct.
+- Tailnet DNS (Tailscale admin console, DNS page): global nameservers Quad9 and Cloudflare with **Override DNS servers** on, and split DNS that sends `ts.aniicrite.dev` to CoreDNS on vultr. With the override off, devices ignore the global nameservers and keep their own OS DNS. mantis takes its DNS from Tailscale; crab, beetle and vultr run with `--accept-dns=false` and use their own resolvers.
 
 ## Services
 
