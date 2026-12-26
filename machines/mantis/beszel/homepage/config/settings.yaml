@@ -7,7 +7,7 @@ hideVersion: true
 layout:
   Machines:
     style: row
-    columns: 5
+    columns: 4
   Media:
     style: row
     columns: 4

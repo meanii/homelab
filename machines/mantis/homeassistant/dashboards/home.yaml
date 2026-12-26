@@ -138,7 +138,6 @@ views:
               - {entity: sensor.crab_memory, name: crab, icon: mdi:desktop-tower, sub_entity: sensor.crab_disk, max: 100}
               - {entity: sensor.hetzner_beetle_memory, name: beetle, icon: mdi:cloud-outline, sub_entity: sensor.hetzner_beetle_disk, max: 100}
               - {entity: sensor.vultr_memory, name: vultr, icon: mdi:cloud-outline, sub_entity: sensor.vultr_disk, max: 100}
-              - {entity: sensor.aws_wl_prod_memory, name: wl-prod, icon: mdi:cloud-outline, sub_entity: sensor.aws_wl_prod_disk, max: 100}
 
       # --------------------------------------------------------------- services
       - type: grid
