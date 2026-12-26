@@ -48,18 +48,6 @@
           version: 2
           systemId: vultr
           fields: ["cpu", "memory", "disk"]
-    - wl-prod:
-        icon: mdi-server
-        description: Hetzner, webhooklocal
-        href: https://beszel.home.aniicrite.dev
-        widget:
-          type: beszel
-          url: http://10.10.10.109:8090
-          username: "{{HOMEPAGE_VAR_BESZEL_USER}}"
-          password: "{{HOMEPAGE_VAR_BESZEL_PASS}}"
-          version: 2
-          systemId: wl-prod
-          fields: ["cpu", "memory", "disk"]
 - Media:
     - Jellyfin:
         proxmoxNode: home
