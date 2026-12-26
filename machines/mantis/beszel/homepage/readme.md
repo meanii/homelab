@@ -12,7 +12,7 @@ up/down dots and live numbers.
 - [`config/`](config): `services.yaml` (groups Machines, Media, Calendar, Downloads,
   Infrastructure, Apps), `settings.yaml`, `widgets.yaml`, `proxmox.yaml`, `custom.css`.
 - Machines: one Beszel widget per host (`systemId` = the Beszel system name) with
-  CPU, memory and disk, four columns (mantis, beetle, crab, vultr).
+  CPU, memory and disk, three columns (mantis, beetle, crab).
 - Each container's card has a Proxmox ring next to its status dot (green = running);
   click it for that container's CPU and RAM. `proxmox.yaml` holds the API for this; its
   block key must be the node name (`home`), matching `proxmoxNode` in `services.yaml`.

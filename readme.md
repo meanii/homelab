@@ -1,6 +1,6 @@
 # Homelab
 
-Configuration for the machines I run at home and on rented servers: a Proxmox box with self-hosted services, two VPS machines, and my desktop. Every stack in this repository is a copy of the live configuration with secrets replaced by placeholders, so the setup can be rebuilt from here.
+Configuration for the machines I run at home and on rented servers: a Proxmox box with self-hosted services, a VPS, and my desktop. Every stack in this repository is a copy of the live configuration with secrets replaced by placeholders, so the setup can be rebuilt from here.
 
 ## Machines
 
@@ -8,7 +8,6 @@ Configuration for the machines I run at home and on rented servers: a Proxmox bo
 | --- | --- | --- | --- |
 | mantis | Proxmox VE 9 on a mini PC (Intel i5-8500T, 24 GB RAM, 512 GB NVMe + 512 GB SATA SSD), at home behind NAT | LXC containers for photos, passwords, SSO, DNS, reverse proxy, monitoring and backups | [`machines/mantis`](machines/mantis) |
 | beetle | Hetzner VPS, Ubuntu 24.04 | Public entry point: Caddy (TLS), frp tunnel server, NetBird, personal sites | [`machines/beetle`](machines/beetle) |
-| vultr | Vultr VPS, Ubuntu 26.04 | Tailscale peer relay, RustDesk server | [`machines/vultr`](machines/vultr) |
 | crab | Ubuntu 24.04 desktop, on 24x7 | Proxmox Backup Server, SMB media share, Ollama, Penpot | [`machines/crab`](machines/crab) |
 
 Short-lived experiments run on AWS and are torn down afterwards; nothing from them is kept here.
@@ -35,8 +34,8 @@ flowchart LR
 - The home network has no open ports. frpc in CT 107 keeps an outbound tunnel to frps on beetle; Caddy terminates TLS for `*.ghost.aniicrite.dev` and passes the connection through the tunnel to NPM.
 - NPM holds one Let's Encrypt wildcard certificate for `*.ghost` and `*.home`, issued with the Cloudflare DNS challenge.
 - Each container has a LAN address on `vmbr0` and an internal address `10.10.10.<CT id>` on `vmbr1`. NPM reaches services only on `vmbr1`; the Proxmox firewall filters the LAN side.
-- Machines reach each other over Tailscale; vultr is a peer relay for connections that cannot go direct.
-- Tailnet DNS (Tailscale admin console, DNS page): global nameservers Quad9 and Cloudflare with **Override DNS servers** on, and split DNS that sends `ts.aniicrite.dev` to CoreDNS on vultr. With the override off, devices ignore the global nameservers and keep their own OS DNS. mantis takes its DNS from Tailscale; crab, beetle and vultr run with `--accept-dns=false` and use their own resolvers.
+- Machines reach each other over Tailscale.
+- Tailnet DNS (Tailscale admin console, DNS page): global nameservers Quad9 and Cloudflare with **Override DNS servers** on. With the override off, devices ignore the global nameservers and keep their own OS DNS. mantis takes its DNS from Tailscale; crab and beetle run with `--accept-dns=false` and use their own resolvers.
 
 ## Services
 
@@ -52,7 +51,6 @@ flowchart LR
 | Sonarr, Radarr, Prowlarr, qBittorrent, Bazarr, Seerr (automatic downloads) | mantis CT 117 | [`arr`](machines/mantis/arr) |
 | Tdarr (converts the library to HEVC) | mantis CT 118 | [`tdarr`](machines/mantis/tdarr) |
 | Caddy, frps, NetBird, aliasvault | beetle | [`beetle`](machines/beetle) |
-| RustDesk server, Tailscale relay | vultr | [`vultr`](machines/vultr) |
 
 ## Backups
 
@@ -95,7 +93,7 @@ flowchart LR
 
 ## Monitoring and alerts
 
-Beszel agents on all four machines report to the hub in CT 109 over an outbound WebSocket, including S.M.A.R.T. data for the physical disks. Alerts go to a Telegram bot:
+Beszel agents on every machine report to the hub in CT 109 over an outbound WebSocket, including S.M.A.R.T. data for the physical disks. Alerts go to a Telegram bot:
 
 | Source | Alerts |
 | --- | --- |
@@ -109,7 +107,7 @@ Each machine folder has a `readme.md` with the install order and the commands us
 
 1. Files ending in `.example` or `.template` hold placeholders (`<VALUE>`, `${VAR}`, `{{ .Envs.VAR }}`). Copy them without the suffix on the host and fill in the values.
 2. Scripts (`*.sh`) take secrets from environment variables, never from arguments stored in the repo.
-3. Order: beetle (DNS, Caddy, frps), then crab (backup disk, PBS, SMB share), then mantis (Proxmox network and firewall, CT 107, the other containers, backups), then vultr.
+3. Order: beetle (DNS, Caddy, frps), then crab (backup disk, PBS, SMB share), then mantis (Proxmox network and firewall, CT 107, the other containers, backups).
 
 ## Repository layout
 
@@ -117,7 +115,6 @@ Each machine folder has a `readme.md` with the install order and the commands us
 machines/
 ├── beetle/     # Hetzner VPS: caddy/, frps/, netbird/, aliasvault/, host/
 ├── mantis/     # Proxmox: proxmox/ (firewall, backups, notifications) and one folder per container stack
-├── vultr/      # rustdesk/, host/
 └── crab/       # desktop: backup disk, PBS, SMB share, Beszel agent
 .githooks/      # pre-commit and pre-push secret scan (gitleaks)
 .github/        # secret scan on GitHub
