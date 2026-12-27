@@ -1,6 +1,6 @@
 # Caddy on beetle
 
-Caddy is the public TLS entry point on beetle. It gets a wildcard certificate for `*.ghost.aniicrite.dev` with the Cloudflare DNS challenge and forwards those hosts to the frps vhost HTTPS port (8010). The other sites in the `Caddyfile` run directly on beetle.
+Caddy is the public TLS entry point on beetle. It gets a wildcard certificate for `*.ghost.aniicrite.dev` with the Cloudflare DNS challenge and forwards those hosts to the frps vhost HTTPS port (8010). The other sites in the `Caddyfile` run directly on beetle. Names without a site go to burrow, which also decides if they get a certificate (on-demand TLS).
 
 It runs as a systemd service, not in Docker:
 

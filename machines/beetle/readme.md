@@ -25,9 +25,12 @@ Ubuntu 24.04. The public entry point for `aniicrite.dev`: Caddy terminates TLS f
 | aniicrite.dev site | `/root/personal/aniicrite.dev` | own repo | 8091 | `aniicrite.dev` |
 | umbra (note sync server) | `/opt/umbra/server` | own repo | 8092 | `umbra.aniicrite.dev` |
 | backpulse (+ Postgres) | `/opt/backpulse` | own repo | 8095 | `backpulse.aniicrite.dev` |
+| burrow (home servers behind ssh tunnels) | `/opt/burrow` | own repo | 7000 (ssh); 127.0.0.1: 8099, 8100 | `burrow.aniicrite.dev` and its users' own domains |
 | rsscat, dmrctelebot (Telegram bots) | `/root/personal/rss.cat`, `/root/services/dmrc/dmrctelebot` | own repos | none | none |
 
 "Own repo" stacks are my application projects, deployed from their own repositories.
+
+burrow is released with `deploy/deploy.sh beetle` from its repo. Its data (`host_key` above all) is copied to crab every night, and its README has the steps to restore it.
 
 Services that only Caddy talks to are published on `127.0.0.1`. Docker-published ports bypass ufw, so binding to localhost is what keeps them private.
 
@@ -44,7 +47,7 @@ Services that only Caddy talks to are published on `127.0.0.1`. Docker-published
 
 | Record | Target |
 | --- | --- |
-| `aniicrite.dev`, `*.ghost`, `frp`, `netbird`, `proxy`, `umbra`, `vault`, `backpulse` | A -> beetle |
+| `aniicrite.dev`, `*.ghost`, `burrow`, `frp`, `netbird`, `proxy`, `umbra`, `vault`, `backpulse` | A -> beetle |
 | `*.proxy` | CNAME -> `proxy.aniicrite.dev` |
 | `*.home` | A -> `192.168.0.203` (NPM on the home LAN) |
 
