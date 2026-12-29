@@ -1,0 +1,22 @@
+# /etc/nginx/sites-available/agent-ui in CT 126, linked from sites-enabled (default site removed).
+# Static preview site of agent-ui-sdk. newt in CT 107 is the only client, over vmbr1.
+server {
+    listen 10.10.10.126:80;
+    server_name ui.aniicrite.dev;
+    root /var/www/agent-ui;
+
+    # /templates -> /templates/ without the internal host or port in the Location header.
+    absolute_redirect off;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location / {
+        try_files $uri $uri/ =404;
+        add_header Cache-Control "no-cache";
+    }
+
+    # Vite puts a content hash in every file name under assets/.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+}
