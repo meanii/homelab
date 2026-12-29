@@ -1,0 +1,8 @@
+# /etc/pve/firewall/126.fw  (CT 126, agent-ui). Filters net0 (vmbr0) only; net1 (vmbr1, 10.10.10.x) has no firewall flag.
+# nginx (80) listens on 10.10.10.126 only and is reached by newt in CT 107 over vmbr1.
+[OPTIONS]
+enable: 1
+policy_in: DROP
+
+[RULES]
+GROUP base

@@ -37,3 +37,14 @@ public-resources:
       - hostname: 10.10.10.120
         method: http
         port: 80
+  ui:
+    name: agent-ui-sdk
+    mode: http
+    full-domain: ui.aniicrite.dev
+    ssl: true
+    auth:
+      sso-enabled: false
+    targets:
+      - hostname: 10.10.10.126
+        method: http
+        port: 80
