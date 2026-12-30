@@ -9,6 +9,7 @@ Ubuntu 24.04 desktop, 12 cores, 40 GB RAM, on 24x7. LAN `192.168.0.10` (static, 
 | Beszel agent + S.M.A.R.T. | [`beszel-agent-system.sh`](beszel-agent-system.sh) |
 | Ollama | `~/ollama`, models `tinyllama`, `mistral` |
 | Penpot | `~/penpot` (upstream compose) |
+| burrow backup | nightly copy from beetle to `~/backups/burrow`, 14 days: `deploy/backup.sh` in the burrow repo, run by the systemd user timer `burrow-backup.timer` |
 | gortex (code-intelligence MCP server for coding agents) | [`gortex-install.sh`](gortex-install.sh), daemon as systemd user service |
 
 ## Data disk
